@@ -98,8 +98,9 @@
       g, pref: g === 'M' ? 'F' : 'M', country: 'br', city: 'São Paulo',
       first: randomFirst(g, 'br'), last: randomLast('br'),
       day: 1 + Math.floor(Math.random() * 28), month: 1 + Math.floor(Math.random() * 12),
-      birthYear: now.getFullYear(), seed: MV.randomSeed()
+      birthYear: now.getFullYear(), seed: MV.randomSeed(), universe: 'real'
     };
+    if (!c.universe) c.universe = 'real';
     const country = MV.data.countries.find(x => x.id === c.country);
     const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
     const opt = (v, label, sel) => '<option value="' + U.esc(v) + '"' + (sel ? ' selected' : '') + '>' + U.esc(label) + '</option>';
@@ -110,6 +111,8 @@
       '<form id="create-form" autocomplete="off" onsubmit="return false">' +
       '<label class="fld"><span>Nome</span><div class="inrow"><input id="cf-first" maxlength="20" value="' + U.esc(c.first) + '"><button type="button" class="icon-btn" data-act="createRandName" data-arg="first" aria-label="Nome aleatório">🎲</button></div></label>' +
       '<label class="fld"><span>Sobrenome</span><div class="inrow"><input id="cf-last" maxlength="24" value="' + U.esc(c.last) + '"><button type="button" class="icon-btn" data-act="createRandName" data-arg="last" aria-label="Sobrenome aleatório">🎲</button></div></label>' +
+      (MV.sys.magic ? '<div class="fld"><span>Universo</span><div class="tog-row">' + MV.sys.magic.list().map(x => tog('universe', x.id, x.label)).join('') + '</div>' +
+        (c.universe !== 'real' && MV.data.universes[c.universe] ? '<small>' + U.esc(MV.data.universes[c.universe].desc) + '</small>' : '') + '</div>' : '') +
       '<div class="fld"><span>Gênero</span><div class="tog-row">' + tog('g', 'M', '👦 Masculino') + tog('g', 'F', '👧 Feminino') + '</div></div>' +
       '<div class="fld"><span>Interesse amoroso</span><div class="tog-row">' + tog('pref', 'M', 'Homens') + tog('pref', 'F', 'Mulheres') + tog('pref', 'A', 'Ambos') + '</div></div>' +
       '<label class="fld"><span>País</span><select id="cf-country">' + MV.data.countries.map(x => opt(x.id, x.flag + ' ' + x.name, x.id === c.country)).join('') + '</select></label>' +
@@ -197,10 +200,12 @@
     const s = MV.state;
     if (!s) return;
     const E = MV.engine;
-    $('#stats').innerHTML = ['felicidade', 'saude', 'inteligencia', 'aparencia'].map(k => {
+    const keys = ['felicidade', 'saude', 'inteligencia', 'aparencia'];
+    if (s.stats.magia != null && MV.sys.magic && MV.sys.magic.on(s)) keys.push('magia');
+    $('#stats').innerHTML = keys.map(k => {
       const v = s.stats[k];
       const c = v < 30 ? 'low' : v < 60 ? 'mid' : 'high';
-      return '<div class="stat"><span class="stat-l">' + E.ICON[k] + ' ' + E.LABEL[k] + '</span>' +
+      return '<div class="stat' + (k === 'magia' ? ' wide' : '') + '"><span class="stat-l">' + E.ICON[k] + ' ' + E.LABEL[k] + '</span>' +
         '<span class="bar"><span class="fill ' + c + '" style="width:' + v + '%"></span></span><span class="stat-v">' + v + '%</span></div>';
     }).join('');
   };
