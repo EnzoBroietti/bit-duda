@@ -159,8 +159,10 @@
       crime: { record: [], prison: null, fugitive: false },
       log: [], achievements: [],
       family: { wealth: E.clamp(Math.round(Math.log10(Math.max(1, inheritance / E.k())) - 1), 1, 5) },
-      dead: false, death: null
+      dead: false, death: null,
+      universe: old.universe || 'real'
     };
+    if (old.universe && old.universe !== 'real') ns.stats.magia = old.flags.bruxo ? R.int(35, 80) : R.int(20, 60);
     MV.state = ns;
 
     // Família do herdeiro
@@ -184,6 +186,16 @@
     else if (age >= 15) { e.stage = 'medio'; e.year = age - 14; e.school = R.pick(MV.data.schoolNames); }
     else if (age >= 6) { e.stage = 'fundamental'; e.year = age - 5; e.school = R.pick(MV.data.schoolNames); }
     else if (age >= 3) e.stage = 'creche';
+    // Mundo mágico: filho de família mágica também é mágico
+    if (MV.sys.magic && MV.sys.magic.on(ns) && old.flags.bruxo && age >= 11) {
+      if (age <= 17) {
+        MV.sys.magic.enroll(age - 10);
+        ns.flags['casa_' + R.pick(Object.keys(MV.sys.magic.uni(ns).casas))] = true;
+      } else {
+        ns.flags.bruxo = true;
+        e.degrees.push('arcano');
+      }
+    }
 
     MV.sys.assets.market();
     const parentWord = old.char.g === 'F' ? 'minha mãe' : 'meu pai';
