@@ -32,6 +32,7 @@
 
   S.degreeLabel = function (d) {
     if (d === 'medio') return 'Ensino médio';
+    if (d === 'arcano') return 'Diploma da ' + ((MV.sys.magic && MV.sys.magic.n('escola')) || 'escola de magia');
     if (d.indexOf('faculdade:') === 0) { const c = S.course(d.slice(10)); return 'Graduação em ' + (c ? c.name : d.slice(10)); }
     const c = S.course(d);
     return c ? c.name : d;
@@ -43,6 +44,7 @@
       case 'creche': return 'Creche';
       case 'fundamental': return 'Ensino fundamental · ' + e.year + 'º ano';
       case 'medio': return 'Ensino médio · ' + e.year + 'º ano';
+      case 'academia': { const h = MV.sys.magic && MV.sys.magic.house(s); return (MV.sys.magic ? MV.sys.magic.n('escolaCurta') : 'Escola de magia') + ' · ' + e.year + 'º ano' + (h ? ' · ' + h.icon + ' ' + h.nome : ''); }
       case 'faculdade': { const c = S.course(e.course); return (c ? c.name : 'Faculdade') + ' · ' + e.year + 'º ano'; }
       case 'pos': { const c = S.course(e.course); return (c ? c.name : 'Pós') + ' · ' + e.year + 'º ano'; }
       default: return '';
@@ -95,6 +97,25 @@
           }
         }
         break;
+      case 'academia':
+        drift();
+        e.year++;
+        if (e.year > 7) {
+          if (e.perf >= 25 || R.chance(0.6)) {
+            S.addDegree('medio');
+            S.addDegree('arcano');
+            const school = e.school;
+            e.stage = 'none'; e.year = 0;
+            if (MV.sys.magic) MV.sys.magic.graduate();
+            E.addStat('felicidade', 10);
+            E.log('Me formei na ' + school + '! 🎓🪄 Joguei o chapéu pontudo para o alto.', 'good');
+          } else {
+            e.year = 7;
+            E.addStat('felicidade', -5);
+            E.log('Reprovei nos exames finais da ' + e.school + '. Mais um ano de estudos.', 'bad');
+          }
+        }
+        break;
       case 'faculdade':
       case 'pos': {
         drift();
@@ -137,6 +158,13 @@
       e.school = R.pick(MV.data.schoolNames);
       e.perf = 40;
       if (!silent) E.log('Fui expuls' + o() + ' da escola e transferid' + o() + ' para a ' + e.school + '.', 'bad');
+    } else if (e.stage === 'academia') {
+      // Expulso da escola de magia: volta para a escola comum
+      delete s.flags.academia;
+      const a = s.char.age;
+      e.stage = a >= 15 ? 'medio' : 'fundamental'; e.year = a >= 15 ? Math.min(3, a - 14) : Math.max(1, a - 5);
+      e.school = R.pick(MV.data.schoolNames); e.perf = 40;
+      if (!silent) E.log('Fui expuls' + o() + ' da escola de magia e voltei para uma escola comum, a ' + e.school + '.', 'bad');
     } else if (e.stage === 'faculdade' || e.stage === 'pos') {
       e.stage = 'none'; e.year = 0; e.course = null; e.paid = null;
       s.flags.expulsoFaculdade = true;
@@ -148,6 +176,7 @@
   /** Sai da escola/faculdade (por prisão ou abandono). */
   S.dropOut = function () {
     const e = MV.state.edu;
+    delete MV.state.flags.academia;
     e.stage = 'none'; e.year = 0; e.course = null; e.paid = null;
   };
 
@@ -311,7 +340,7 @@
     let h = '';
     if (e.stage !== 'none') {
       h += '<div class="card"><div class="kv"><span>🏫 Situação</span><b>' + u.esc(S.stageLabel(s)) + '</b></div>' +
-        (e.school && (e.stage === 'fundamental' || e.stage === 'medio') ? '<div class="kv"><span>Escola</span><b>' + u.esc(e.school) + '</b></div>' : '') +
+        (e.school && (e.stage === 'fundamental' || e.stage === 'medio' || e.stage === 'academia') ? '<div class="kv"><span>Escola</span><b>' + u.esc(e.school) + '</b></div>' : '') +
         (e.stage !== 'creche' ? '<div class="kv"><span>📊 Nota média</span>' + u.miniBar(e.perf) + '<b>' + (e.perf / 10).toFixed(1) + '</b></div>' : '') +
         (e.paid ? '<div class="kv"><span>Pagamento</span><b>' + { proprio: 'Próprio', financiamento: 'Financiamento', bolsa: 'Bolsa', pais: 'Pais', publica: 'Pública (grátis)' }[e.paid] + '</b></div>' : '') +
         '</div>';
