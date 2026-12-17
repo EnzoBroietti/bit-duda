@@ -54,7 +54,7 @@
       return u.note('Na prisão as atividades são limitadas. ⛓️') + MV.sys.crime.renderPrison() +
         u.section('Saúde') + u.row({ icon: '🩺', title: 'Enfermaria da prisão', sub: 'Doenças e cuidados', act: 'healthOpen' });
     }
-    let h = '', sec = '';
+    let h = MV.sys.magic ? MV.sys.magic.renderActivities() : '', sec = '';
     LIST.forEach(a => {
       if (a.sec !== sec) { sec = a.sec; h += u.section(sec); }
       const lock = A.lockReason(a);
