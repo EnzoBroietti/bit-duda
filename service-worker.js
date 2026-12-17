@@ -4,7 +4,7 @@
    IMPORTANTE: ao publicar uma atualização, aumente o número da VERSAO
    para os celulares baixarem os arquivos novos.
    ========================================================================= */
-const VERSAO = 'bitduda-v3';
+const VERSAO = 'bitduda-v4';
 
 const ARQUIVOS = [
   './',
@@ -31,6 +31,7 @@ const ARQUIVOS = [
   './js/data/events-idoso.js',
   './js/data/events-prisao.js',
   './js/data/celebs.js',
+  './js/data/universo-magia.js',
   './js/audio.js',
   './js/storage.js',
   './js/engine.js',
@@ -42,6 +43,7 @@ const ARQUIVOS = [
   './js/systems/assets.js',
   './js/systems/crime.js',
   './js/systems/celebs.js',
+  './js/systems/magic.js',
   './js/systems/activities.js',
   './js/systems/death.js',
   './js/main.js'
