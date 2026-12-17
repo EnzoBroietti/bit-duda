@@ -14,10 +14,10 @@
   /* ---------------------------------------------------------------------
      Constantes e utilidades
      --------------------------------------------------------------------- */
-  const STATS = ['felicidade', 'saude', 'inteligencia', 'aparencia', 'karma'];
+  const STATS = ['felicidade', 'saude', 'inteligencia', 'aparencia', 'karma', 'magia'];
   E.STATS = STATS;
-  E.LABEL = { felicidade: 'Felicidade', saude: 'Saúde', inteligencia: 'Inteligência', aparencia: 'Aparência', karma: 'Karma' };
-  E.ICON = { felicidade: '😊', saude: '❤️', inteligencia: '🧠', aparencia: '✨', karma: '☯️' };
+  E.LABEL = { felicidade: 'Felicidade', saude: 'Saúde', inteligencia: 'Inteligência', aparencia: 'Aparência', karma: 'Karma', magia: 'Magia' };
+  E.ICON = { felicidade: '😊', saude: '❤️', inteligencia: '🧠', aparencia: '✨', karma: '☯️', magia: '🪄' };
 
   E.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   E.phase = age => age <= 4 ? 'bebe' : age <= 12 ? 'infancia' : age <= 17 ? 'adolescencia' : age <= 59 ? 'adulto' : 'idoso';
@@ -233,6 +233,8 @@
       if (!p) return 'alguém';
       return short ? p.first : E.describe(p);
     }
+    // Marcadores do universo alternativo ({escola}, {casa}, {rua}...)
+    if (MV.sys.magic) { const v = MV.sys.magic.token(key); if (v != null) return v; }
     return null;
   };
 
@@ -283,6 +285,9 @@
     const s = MV.state;
     const rels = MV.sys.relations;
     if (c.g && s.char.g !== c.g) return false;
+    if (c.universo && (s.universe || 'real') !== c.universo) return false;
+    // Na escola de magia, eventos da escola comum não acontecem
+    if (c.escola === true && s.edu.stage === 'academia' && !c.universo) return false;
     if (c.flag && ![].concat(c.flag).every(f => s.flags[f])) return false;
     if (c.noflag && [].concat(c.noflag).some(f => s.flags[f])) return false;
     if (c.stat) {
@@ -600,8 +605,10 @@
       crime: { record: [], prison: null, fugitive: false },
       log: [], achievements: [],
       family: { wealth: R.int(1, 5) },
-      dead: false, death: null
+      dead: false, death: null,
+      universe: o.universe || 'real'
     };
+    if (MV.data.universes && MV.data.universes[s.universe]) s.stats.magia = R.int(25, 75);
     MV.state = s;
     MV.sys.relations.generateFamily(s);
     MV.sys.assets.market();
@@ -671,6 +678,7 @@
     sys.health.yearly(s);
     sys.relations.yearly(s);
     if (sys.celebs) sys.celebs.yearly(s);
+    if (sys.magic) sys.magic.yearly(s);
     sys.crime.yearly(s);
     sys.education.yearly(s);
     sys.career.yearly(s);
