@@ -22,6 +22,7 @@
     if (req === 'faculdade') return 'graduação';
     if (req === 'pos') return 'pós-graduação';
     if (req === 'doutorado') return 'doutorado';
+    if (req === 'arcano') return 'diploma da escola de magia';
     if (req && req.indexOf('curso:') === 0) { const c = MV.sys.education.course(req.slice(6)); return 'graduação em ' + (c ? c.name : req.slice(6)); }
     return req;
   };
@@ -42,7 +43,7 @@
       }
     }
     if (r.noRecord && s.crime.record.length) return 'Exige ficha criminal limpa.';
-    if (!jd.part && (s.edu.stage === 'fundamental' || s.edu.stage === 'medio')) return 'Termine a escola primeiro (ou escolha meio período).';
+    if (!jd.part && (s.edu.stage === 'fundamental' || s.edu.stage === 'medio' || s.edu.stage === 'academia')) return 'Termine a escola primeiro (ou escolha meio período).';
     if (s.retired && a >= 70) return 'Você já se aposentou. Aproveite!';
     return null;
   };
@@ -473,7 +474,8 @@
     }
     if (a < 13) return h + u.note('Você ainda é muito nov' + o() + ' para trabalhar. Por enquanto, seu trabalho é brincar! 🪀');
 
-    const jobs = MV.data.jobs.filter(x => !x.hidden);
+    const jobs = MV.data.jobs.filter(x => !x.hidden && !x.uni);
+    const magic = MV.data.jobs.filter(x => x.uni && x.uni === s.universe);
     const row = jd => {
       const why = C.blocker(jd);
       const req = C.reqText(jd);
@@ -485,6 +487,7 @@
     };
     const normal = jobs.filter(x => !x.special);
     const sorted = normal.slice().sort((x, y) => (C.blocker(x) ? 1 : 0) - (C.blocker(y) ? 1 : 0));
+    if (magic.length) h += u.section('Carreiras mágicas 🪄') + magic.slice().sort((x, y) => (C.blocker(x) ? 1 : 0) - (C.blocker(y) ? 1 : 0)).map(row).join('');
     h += u.section('Vagas de emprego') + sorted.map(row).join('');
     h += u.section('Carreiras especiais') + jobs.filter(x => x.special).map(row).join('');
     return h;
