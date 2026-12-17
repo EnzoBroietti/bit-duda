@@ -236,7 +236,7 @@
       if (MV.state && !MV.state.dead) MV.storage.save();
       E.newLife({
         first: c.first, last: c.last, g: c.g, pref: c.pref, country: c.country, city: c.city,
-        day: c.day, month: c.month, birthYear: c.birthYear, seed: c.seed
+        day: c.day, month: c.month, birthYear: c.birthYear, seed: c.seed, universe: c.universe
       });
       E.checkAchievements();
       MV.storage.save();
